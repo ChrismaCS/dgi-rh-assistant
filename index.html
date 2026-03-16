@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Assistant RH — DGI Direction Générale des Impôts RDC</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --dgi-red:#cc0000;
+  --dgi-red-dark:#a00000;
+  --dgi-black:#1a1a1a;
+  --dgi-blue:#007bc2;
+  --dgi-yellow:#f5c400;
+  --dgi-white:#ffffff;
+  --dgi-surface:#f7f7f7;
+  --dgi-border:#e0e0e0;
+  --dgi-muted:#6b6b6b;
+  --dgi-text:#1a1a1a;
+}
+body{font-family:'Source Sans 3','Segoe UI',sans-serif;background:var(--dgi-surface);color:var(--dgi-text);min-height:100vh;}
+/* ---- AUTH ---- */
+.auth-wrapper{display:flex;min-height:100vh;background:var(--dgi-white);}
+.auth-sidebar{width:40%;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 2rem;position:relative;overflow:hidden;}
+.auth-sidebar::before{content:'';position:absolute;top:-80px;right:-80px;width:260px;height:260px;border:1px solid rgba(204,0,0,0.18);border-radius:50%;}
+.auth-sidebar::after{content:'';position:absolute;bottom:-60px;left:-60px;width:200px;height:200px;border:1px solid rgba(204,0,0,0.12);border-radius:50%;}
+/* RDC flag stripe */
+.sidebar-flag{display:flex;flex-direction:column;width:6px;height:80px;position:absolute;right:0;top:50%;transform:translateY(-50%);border-radius:3px 0 0 3px;overflow:hidden;}
+.sidebar-flag .f1{flex:1;background:var(--dgi-blue);}
+.sidebar-flag .f2{flex:1;background:var(--dgi-yellow);}
+.sidebar-flag .f3{flex:1;background:var(--dgi-red);}
+.sidebar-logo-wrap{width:130px;height:130px;background:var(--dgi-white);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:1.4rem;box-shadow:0 0 0 4px rgba(204,0,0,0.25),0 8px 32px rgba(0,0,0,0.5);position:relative;z-index:1;flex-shrink:0;}
+.sidebar-org{color:var(--dgi-white);font-size:17px;font-weight:700;text-align:center;line-height:1.3;margin-bottom:0.3rem;position:relative;z-index:1;}
+.sidebar-country{color:var(--dgi-red);font-size:11px;text-align:center;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:1.6rem;position:relative;z-index:1;}
+.sidebar-tagline{color:rgba(255,255,255,0.5);font-size:12.5px;text-align:center;line-height:1.65;max-width:210px;position:relative;z-index:1;}
+.auth-form-side{flex:1;display:flex;flex-direction:column;justify-content:center;padding:3rem 2.8rem;overflow-y:auto;}
+.form-title{font-size:24px;font-weight:700;color:var(--dgi-black);margin-bottom:0.3rem;}
+.form-subtitle{font-size:13.5px;color:var(--dgi-muted);margin-bottom:2rem;}
+.form-group{margin-bottom:1rem;}
+.form-label{display:block;font-size:11.5px;font-weight:700;color:var(--dgi-muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:0.4rem;}
+.form-input{width:100%;padding:11px 14px;border:1.5px solid var(--dgi-border);border-radius:8px;font-size:14.5px;font-family:inherit;color:var(--dgi-text);background:var(--dgi-white);transition:border-color 0.2s;outline:none;}
+.form-input:focus{border-color:var(--dgi-red);box-shadow:0 0 0 3px rgba(204,0,0,0.1);}
+.btn-primary{width:100%;padding:13px;background:var(--dgi-red);color:var(--dgi-white);border:none;border-radius:8px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;transition:background 0.2s,transform 0.1s;margin-top:0.5rem;letter-spacing:0.3px;}
+.btn-primary:hover{background:var(--dgi-red-dark);}
+.btn-primary:active{transform:scale(0.99);}
+.btn-primary:disabled{background:#e08080;cursor:not-allowed;}
+.form-link{text-align:center;font-size:13px;color:var(--dgi-muted);margin-top:1rem;}
+.form-link a{color:var(--dgi-red);cursor:pointer;text-decoration:none;font-weight:600;}
+.form-link a:hover{text-decoration:underline;}
+.error-msg{background:#fdecea;color:#b71c1c;border:1px solid #ffcdd2;border-radius:7px;padding:9px 13px;font-size:13px;margin-bottom:1rem;display:none;}
+.success-msg{background:#e8f5e9;color:#1b5e20;border:1px solid #c8e6c9;border-radius:7px;padding:9px 13px;font-size:13px;margin-bottom:1rem;display:none;}
+.divider{height:1px;background:var(--dgi-border);margin:1.2rem 0;}
+.pwd-strength{height:4px;background:#e0e0e0;border-radius:2px;margin-top:6px;overflow:hidden;}
+.pwd-strength-bar{height:100%;border-radius:2px;transition:width 0.3s,background 0.3s;width:0%;background:#e74c3c;}
+.pwd-hint{font-size:11.5px;color:var(--dgi-muted);margin-top:4px;}
+/* ---- MAIN APP ---- */
+.main-app{display:none;flex-direction:column;height:100vh;background:var(--dgi-surface);}
+.app-header{background:var(--dgi-black);padding:0 1.4rem;height:60px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;border-bottom:3px solid var(--dgi-red);}
+.header-left{display:flex;align-items:center;gap:12px;}
+.header-logo-wrap{width:42px;height:42px;background:var(--dgi-white);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px rgba(204,0,0,0.3);}
+.header-title{color:var(--dgi-white);font-size:15px;font-weight:700;}
+.header-subtitle{color:rgba(255,255,255,0.45);font-size:11px;}
+.header-user{display:flex;align-items:center;gap:8px;}
+.user-avatar{width:34px;height:34px;background:var(--dgi-red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--dgi-white);flex-shrink:0;}
+.user-name{color:rgba(255,255,255,0.8);font-size:13px;font-weight:500;}
+.btn-logout{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:rgba(255,255,255,0.75);padding:5px 13px;border-radius:6px;font-size:12px;cursor:pointer;font-family:inherit;transition:background 0.2s;margin-left:6px;}
+.btn-logout:hover{background:rgba(255,255,255,0.15);}
+.chat-body{flex:1;overflow-y:auto;padding:1.2rem 1.4rem;display:flex;flex-direction:column;gap:14px;}
+.chat-body::-webkit-scrollbar{width:5px;}
+.chat-body::-webkit-scrollbar-thumb{background:var(--dgi-border);border-radius:4px;}
+.msg-row{display:flex;gap:9px;align-items:flex-end;}
+.msg-row.user{flex-direction:row-reverse;}
+.msg-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.bot-avatar-wrap{width:30px;height:30px;background:var(--dgi-white);border-radius:50%;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--dgi-red);flex-shrink:0;}
+.user-msg-av{background:var(--dgi-red);color:var(--dgi-white);}
+.msg-bubble{max-width:74%;padding:11px 15px;border-radius:16px;font-size:14px;line-height:1.6;color:var(--dgi-text);}
+.bot-bubble{background:var(--dgi-white);border:1px solid var(--dgi-border);border-bottom-left-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,0.05);}
+.user-bubble{background:var(--dgi-red);color:var(--dgi-white);border-bottom-right-radius:4px;}
+.msg-time{font-size:10.5px;color:var(--dgi-muted);margin-top:3px;padding:0 4px;}
+.msg-col{display:flex;flex-direction:column;}
+.msg-row.user .msg-col{align-items:flex-end;}
+.quick-replies{display:flex;flex-wrap:wrap;gap:7px;padding:0.6rem 1.4rem 0;}
+.qr-btn{background:var(--dgi-white);border:1.5px solid var(--dgi-red);color:var(--dgi-red);padding:6px 14px;border-radius:20px;font-size:12.5px;cursor:pointer;font-family:inherit;font-weight:600;transition:all 0.15s;}
+.qr-btn:hover{background:var(--dgi-red);color:var(--dgi-white);}
+.typing-row{display:flex;gap:9px;align-items:flex-end;}
+.typing-indicator{display:flex;align-items:center;gap:4px;padding:11px 15px;background:var(--dgi-white);border:1px solid var(--dgi-border);border-radius:16px;border-bottom-left-radius:4px;width:fit-content;}
+.typing-dot{width:6px;height:6px;background:var(--dgi-muted);border-radius:50%;animation:bounce 1.2s infinite;}
+.typing-dot:nth-child(2){animation-delay:.2s;}
+.typing-dot:nth-child(3){animation-delay:.4s;}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);}40%{transform:translateY(-6px);}}
+.chat-input-bar{padding:0.8rem 1.2rem;background:var(--dgi-white);border-top:1px solid var(--dgi-border);display:flex;gap:9px;align-items:flex-end;flex-shrink:0;}
+.chat-textarea{flex:1;border:1.5px solid var(--dgi-border);border-radius:24px;padding:11px 18px;font-size:14px;font-family:inherit;outline:none;resize:none;max-height:90px;min-height:42px;line-height:1.4;overflow-y:auto;color:var(--dgi-text);background:var(--dgi-surface);transition:border-color 0.2s;}
+.chat-textarea:focus{border-color:var(--dgi-red);background:var(--dgi-white);}
+.chat-textarea::placeholder{color:#aaa;}
+.send-btn{width:42px;height:42px;background:var(--dgi-red);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background 0.2s,transform 0.1s;}
+.send-btn:hover{background:var(--dgi-red-dark);}
+.send-btn:active{transform:scale(0.93);}
+.send-btn:disabled{background:#e08080;cursor:not-allowed;}
+.send-btn svg{width:18px;height:18px;fill:white;}
+.welcome-banner{background:#fff5f5;border:1px solid #ffcdd2;border-left:4px solid var(--dgi-red);border-radius:10px;padding:14px 16px;}
+.welcome-banner h3{font-size:14.5px;font-weight:700;color:var(--dgi-red);margin-bottom:5px;}
+.welcome-banner p{font-size:13px;color:var(--dgi-muted);line-height:1.55;}
+.screen{display:none;}
+.screen.active{display:flex;}
+#loginScreen.active,#registerScreen.active,#forgotScreen.active{flex-direction:row;}
+#chatScreen.active{flex-direction:column;}
+@media(max-width:680px){
+  .auth-sidebar{display:none;}
+  .auth-form-side{padding:2rem 1.4rem;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ===== LOGIN ===== -->
+<div id="loginScreen" class="screen auth-wrapper active">
+  <div class="auth-sidebar">
+    <div class="sidebar-flag"><div class="f1"></div><div class="f2"></div><div class="f3"></div></div>
+    <div class="sidebar-logo-wrap" id="sideLogoLogin"></div>
+    <div class="sidebar-org">Direction Générale des Impôts</div>
+    <div class="sidebar-country">République Démocratique du Congo</div>
+    <div class="sidebar-tagline">Portail RH interne — Assistance intelligente aux agents et fonctionnaires de la DGI</div>
+  </div>
+  <div class="auth-form-side">
+    <div class="form-title">Connexion</div>
+    <div class="form-subtitle">Accédez à votre espace agent DGI</div>
+    <div class="error-msg" id="loginError">Identifiant ou mot de passe incorrect.</div>
+    <div class="form-group">
+      <label class="form-label">Identifiant agent / Email</label>
+      <input class="form-input" type="text" id="loginUser" placeholder="ex: agent.123@dgi.gouv.cd"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Mot de passe</label>
+      <input class="form-input" type="password" id="loginPass" placeholder="Votre mot de passe" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <button class="btn-primary" onclick="doLogin()">Se connecter</button>
+    <div class="form-link" style="margin-top:.8rem"><a onclick="showScreen('forgotScreen')">Mot de passe oublié ?</a></div>
+    <div class="divider"></div>
+    <div class="form-link">Pas encore de compte ? <a onclick="showScreen('registerScreen')">Créer un compte</a></div>
+  </div>
+</div>
+
+<!-- ===== REGISTER ===== -->
+<div id="registerScreen" class="screen auth-wrapper">
+  <div class="auth-sidebar">
+    <div class="sidebar-flag"><div class="f1"></div><div class="f2"></div><div class="f3"></div></div>
+    <div class="sidebar-logo-wrap" id="sideLogoReg"></div>
+    <div class="sidebar-org">Nouveau compte agent</div>
+    <div class="sidebar-country">DGI — RDC</div>
+    <div class="sidebar-tagline">Créez votre accès à l'assistant RH de la Direction Générale des Impôts</div>
+  </div>
+  <div class="auth-form-side">
+    <div class="form-title">Créer un compte</div>
+    <div class="form-subtitle">Remplissez vos informations d'agent</div>
+    <div class="error-msg" id="regError"></div>
+    <div class="success-msg" id="regSuccess">Compte créé avec succès ! Redirection vers la connexion…</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Prénom</label><input class="form-input" type="text" id="regPrenom" placeholder="Jean"/></div>
+      <div class="form-group"><label class="form-label">Nom</label><input class="form-input" type="text" id="regNom" placeholder="Kabila"/></div>
+    </div>
+    <div class="form-group"><label class="form-label">Email professionnel</label><input class="form-input" type="email" id="regEmail" placeholder="j.kabila@dgi.gouv.cd"/></div>
+    <div class="form-group"><label class="form-label">Matricule / N° Agent</label><input class="form-input" type="text" id="regMatricule" placeholder="AGT-00000"/></div>
+    <div class="form-group">
+      <label class="form-label">Direction / Service</label>
+      <select class="form-input" id="regDirection">
+        <option value="">Sélectionner votre direction...</option>
+        <option>Direction des Grandes Entreprises (DGE)</option>
+        <option>Direction des Moyennes Entreprises (DME)</option>
+        <option>Direction des Petites Entreprises (DPE)</option>
+        <option>Direction du Contentieux</option>
+        <option>Direction des Ressources Humaines</option>
+        <option>Direction Informatique et Systèmes</option>
+        <option>Direction de la Communication</option>
+        <option>Inspection Générale</option>
+        <option>Cabinet du Directeur Général</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Mot de passe</label>
+      <input class="form-input" type="password" id="regPass" placeholder="Min. 8 caractères" oninput="checkPwd(this.value)"/>
+      <div class="pwd-strength"><div class="pwd-strength-bar" id="pwdBar"></div></div>
+      <div class="pwd-hint" id="pwdHint">Saisissez un mot de passe</div>
+    </div>
+    <div class="form-group"><label class="form-label">Confirmer le mot de passe</label><input class="form-input" type="password" id="regPass2" placeholder="Répétez le mot de passe"/></div>
+    <button class="btn-primary" onclick="doRegister()">Créer mon compte</button>
+    <div class="form-link">Déjà un compte ? <a onclick="showScreen('loginScreen')">Se connecter</a></div>
+  </div>
+</div>
+
+<!-- ===== FORGOT ===== -->
+<div id="forgotScreen" class="screen auth-wrapper">
+  <div class="auth-sidebar">
+    <div class="sidebar-flag"><div class="f1"></div><div class="f2"></div><div class="f3"></div></div>
+    <div class="sidebar-logo-wrap" id="sideLogoFgt"></div>
+    <div class="sidebar-org">Réinitialisation</div>
+    <div class="sidebar-country">Mot de passe oublié</div>
+    <div class="sidebar-tagline">Recevez les instructions sur votre messagerie professionnelle DGI</div>
+  </div>
+  <div class="auth-form-side">
+    <div class="form-title">Mot de passe oublié ?</div>
+    <div class="form-subtitle">Entrez votre email pour recevoir les instructions</div>
+    <div class="error-msg" id="forgotError"></div>
+    <div class="success-msg" id="forgotSuccess"></div>
+    <div class="form-group"><label class="form-label">Email professionnel</label><input class="form-input" type="email" id="forgotEmail" placeholder="votre.email@dgi.gouv.cd"/></div>
+    <button class="btn-primary" onclick="doForgot()">Envoyer les instructions</button>
+    <div class="form-link" style="margin-top:1rem"><a onclick="showScreen('loginScreen')">← Retour à la connexion</a></div>
+  </div>
+</div>
+
+<!-- ===== CHAT ===== -->
+<div id="chatScreen" class="screen main-app">
+  <div class="app-header">
+    <div class="header-left">
+      <div class="header-logo-wrap" id="headerLogoWrap"></div>
+      <div>
+        <div class="header-title">Assistant RH — DGI</div>
+        <div class="header-subtitle">Direction Générale des Impôts · RDC</div>
+      </div>
+    </div>
+    <div class="header-user">
+      <div class="user-avatar" id="headerAvatar">AG</div>
+      <div class="user-name" id="headerName">Agent</div>
+      <button class="btn-logout" onclick="doLogout()">Déconnexion</button>
+    </div>
+  </div>
+  <div class="chat-body" id="chatBody">
+    <div class="welcome-banner">
+      <h3>👋 Bienvenue sur l'Assistant RH DGI</h3>
+      <p>Je suis votre assistant intelligent pour toutes vos questions relatives aux ressources humaines — congés, rémunération, procédures administratives, droits des agents, formations, mutations et bien plus encore.</p>
+    </div>
+  </div>
+  <div class="quick-replies" id="quickReplies">
+    <button class="qr-btn" onclick="sendQuick('Quels sont mes droits aux congés annuels ?')">Congés annuels</button>
+    <button class="qr-btn" onclick="sendQuick('Comment demander une avance sur salaire ?')">Avance sur salaire</button>
+    <button class="qr-btn" onclick="sendQuick('Procédure de mutation interne DGI')">Mutation interne</button>
+    <button class="qr-btn" onclick="sendQuick('Quels sont les droits et obligations des agents DGI ?')">Droits des agents</button>
+    <button class="qr-btn" onclick="sendQuick('Quelles formations professionnelles sont disponibles à la DGI ?')">Formations</button>
+    <button class="qr-btn" onclick="sendQuick('Comment obtenir une attestation de travail ?')">Attestation de travail</button>
+  </div>
+  <div class="chat-input-bar">
+    <textarea class="chat-textarea" id="chatInput" rows="1" placeholder="Posez votre question RH ici…" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+</div>
+</div>
+
+<script>
+/* ---- DGI LOGO SVG (real logo: red DGI monogram in circle) ---- */
+function makeLogo(size){
+  const s=size||100;
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}">
+  <circle cx="100" cy="100" r="97" fill="white" stroke="#1a1a1a" stroke-width="5"/>
+  <circle cx="100" cy="100" r="85" fill="white" stroke="#1a1a1a" stroke-width="3"/>
+  <!-- D outer letter -->
+  <path d="M52 55 L52 145 L80 145 Q130 145 130 100 Q130 55 80 55 Z" fill="none" stroke="#cc0000" stroke-width="14" stroke-linejoin="round"/>
+  <line x1="52" y1="55" x2="52" y2="145" stroke="#cc0000" stroke-width="14" stroke-linecap="round"/>
+  <!-- G letter inside -->
+  <path d="M158 72 Q120 55 100 100 Q82 145 120 148 L120 107 L140 107" fill="none" stroke="#cc0000" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- i dot and stem -->
+  <circle cx="100" cy="58" r="8" fill="#cc0000"/>
+  <line x1="100" y1="72" x2="100" y2="145" stroke="#cc0000" stroke-width="13" stroke-linecap="round"/>
+  <!-- arc top text -->
+  <path id="arcT${s}" d="M 22 100 A 78 78 0 0 1 178 100" fill="none"/>
+  <text font-family="Arial,sans-serif" font-size="13.5" fill="#1a1a1a" font-weight="700" letter-spacing="2">
+    <textPath href="#arcT${s}" startOffset="4%">DIRECTION GENERALE</textPath>
+  </text>
+  <!-- arc bottom text -->
+  <path id="arcB${s}" d="M 28 110 A 74 74 0 0 0 172 110" fill="none"/>
+  <text font-family="Arial,sans-serif" font-size="13.5" fill="#1a1a1a" font-weight="700" letter-spacing="2">
+    <textPath href="#arcB${s}" startOffset="14%">DES IMPOTS</textPath>
+  </text>
+</svg>`;
+}
+
+function injectLogo(id,size){
+  const el=document.getElementById(id);
+  if(el)el.innerHTML=makeLogo(size);
+}
+injectLogo('sideLogoLogin',108);
+injectLogo('sideLogoReg',108);
+injectLogo('sideLogoFgt',108);
+injectLogo('headerLogoWrap',36);
+
+/* ---- AUTH STATE ---- */
+const users={};
+try{Object.assign(users,JSON.parse(localStorage.getItem('dgi_users')||'{}'||'{}'));}catch(e){}
+let currentUser=null;
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function getInitials(p,n){return((p||'')[0]||'')+((n||'')[0]||'');}
+
+function doLogin(){
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value;
+  const err=document.getElementById('loginError');
+  err.style.display='none';
+  const found=Object.values(users).find(x=>(x.email===u||x.matricule===u)&&x.password===p);
+  if(!found){err.style.display='block';return;}
+  currentUser=found;
+  document.getElementById('headerAvatar').textContent=getInitials(found.prenom,found.nom).toUpperCase()||'AG';
+  document.getElementById('headerName').textContent=(found.prenom+' '+found.nom).trim()||'Agent';
+  showScreen('chatScreen');
+  addBotMsg('Bonjour '+found.prenom+' ! 👋 Je suis votre assistant RH DGI. Comment puis-je vous aider aujourd\'hui ?\n\nVous pouvez me poser toute question concernant vos droits, congés, rémunération, procédures administratives ou tout autre sujet RH.');
+}
+
+function doRegister(){
+  const prenom=document.getElementById('regPrenom').value.trim();
+  const nom=document.getElementById('regNom').value.trim();
+  const email=document.getElementById('regEmail').value.trim();
+  const matricule=document.getElementById('regMatricule').value.trim();
+  const direction=document.getElementById('regDirection').value;
+  const pass=document.getElementById('regPass').value;
+  const pass2=document.getElementById('regPass2').value;
+  const err=document.getElementById('regError');
+  const suc=document.getElementById('regSuccess');
+  err.style.display='none';suc.style.display='none';
+  if(!prenom||!nom||!email||!matricule||!direction){err.textContent='Veuillez remplir tous les champs obligatoires.';err.style.display='block';return;}
+  if(pass.length<8){err.textContent='Le mot de passe doit contenir au moins 8 caractères.';err.style.display='block';return;}
+  if(pass!==pass2){err.textContent='Les mots de passe ne correspondent pas.';err.style.display='block';return;}
+  if(Object.values(users).some(x=>x.email===email)){err.textContent='Un compte avec cet email existe déjà.';err.style.display='block';return;}
+  const id=Date.now().toString();
+  users[id]={id,prenom,nom,email,matricule,direction,password:pass};
+  try{localStorage.setItem('dgi_users',JSON.stringify(users));}catch(e){}
+  suc.style.display='block';
+  setTimeout(()=>showScreen('loginScreen'),1800);
+}
+
+function doForgot(){
+  const email=document.getElementById('forgotEmail').value.trim();
+  const err=document.getElementById('forgotError');
+  const suc=document.getElementById('forgotSuccess');
+  err.style.display='none';suc.style.display='none';
+  if(!email){err.textContent='Veuillez entrer votre adresse email.';err.style.display='block';return;}
+  suc.textContent='Si cet email est associé à un compte DGI, vous recevrez les instructions sous peu.';
+  suc.style.display='block';
+}
+
+function doLogout(){
+  currentUser=null;
+  document.getElementById('chatBody').innerHTML='<div class="welcome-banner"><h3>👋 Bienvenue sur l\'Assistant RH DGI</h3><p>Je suis votre assistant intelligent pour toutes vos questions relatives aux ressources humaines — congés, rémunération, procédures administratives, droits des agents, formations, mutations et bien plus encore.</p></div>';
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+  document.getElementById('loginError').style.display='none';
+  document.getElementById('quickReplies').style.display='flex';
+  showScreen('loginScreen');
+}
+
+function checkPwd(val){
+  const bar=document.getElementById('pwdBar');
+  const hint=document.getElementById('pwdHint');
+  let score=0;
+  if(val.length>=8)score++;
+  if(/[A-Z]/.test(val))score++;
+  if(/[0-9]/.test(val))score++;
+  if(/[^A-Za-z0-9]/.test(val))score++;
+  bar.style.width=(score/4*100)+'%';
+  const colors=['#e74c3c','#e67e22','#f1c40f','#2ecc71'];
+  const labels=['Très faible','Faible','Moyen','Fort'];
+  bar.style.background=colors[score-1]||'#e0e0e0';
+  hint.textContent=val?(labels[score-1]||'—'):'Saisissez un mot de passe';
+}
+
+function addBotMsg(text){
+  const body=document.getElementById('chatBody');
+  const now=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  const row=document.createElement('div');
+  row.className='msg-row';
+  const logoHtml=`<div class="bot-avatar-wrap">${makeLogo(22)}</div>`;
+  row.innerHTML=`${logoHtml}<div class="msg-col"><div class="msg-bubble bot-bubble">${text.replace(/\n/g,'<br>')}</div><div class="msg-time">${now}</div></div>`;
+  body.appendChild(row);
+  body.scrollTop=body.scrollHeight;
+}
+
+function addUserMsg(text){
+  const body=document.getElementById('chatBody');
+  const now=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  const initials=currentUser?getInitials(currentUser.prenom,currentUser.nom).toUpperCase()||'AG':'AG';
+  const row=document.createElement('div');
+  row.className='msg-row user';
+  row.innerHTML=`<div class="msg-avatar user-msg-av">${initials}</div><div class="msg-col"><div class="msg-bubble user-bubble">${text.replace(/</g,'&lt;')}</div><div class="msg-time">${now}</div></div>`;
+  body.appendChild(row);
+  body.scrollTop=body.scrollHeight;
+}
+
+function showTyping(){
+  const body=document.getElementById('chatBody');
+  const wrap=document.createElement('div');
+  wrap.id='typingWrap';wrap.className='typing-row';
+  const logoHtml=`<div class="bot-avatar-wrap">${makeLogo(22)}</div>`;
+  wrap.innerHTML=`${logoHtml}<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  body.appendChild(wrap);body.scrollTop=body.scrollHeight;
+}
+function hideTyping(){const w=document.getElementById('typingWrap');if(w)w.remove();}
+
+function sendQuick(text){
+  document.getElementById('quickReplies').style.display='none';
+  addUserMsg(text);callClaude(text);
+}
+
+function sendMessage(){
+  const inp=document.getElementById('chatInput');
+  const text=inp.value.trim();
+  if(!text)return;
+  inp.value='';inp.style.height='';
+  document.getElementById('quickReplies').style.display='none';
+  document.getElementById('sendBtn').disabled=true;
+  addUserMsg(text);callClaude(text);
+}
+
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}}
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,90)+'px';}
+
+async function callClaude(userMsg){
+  showTyping();
+  const direction=currentUser?currentUser.direction:'';
+  const prenom=currentUser?currentUser.prenom:'Agent';
+  const sys=`Tu es l'assistant RH officiel de la Direction Générale des Impôts (DGI) de la République Démocratique du Congo. Tu réponds UNIQUEMENT en français. Tu aides les agents et fonctionnaires de la DGI avec toutes leurs questions RH : congés, rémunération et primes, procédures administratives, droits et obligations des agents de l'État congolais, mutations et détachements, formations professionnelles, retraite et pensions, discipline et sanctions, règlement intérieur DGI, avantages sociaux, gestion de carrière, attestations et certificats de travail. L'agent se nomme ${prenom} et travaille à la ${direction||'DGI'}. Sois professionnel, précis, bienveillant et toujours en référence au contexte de la fonction publique congolaise. Si une information est incertaine, oriente l'agent vers la Direction des Ressources Humaines ou le service compétent.`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys,messages:[{role:'user',content:userMsg}]})
+    });
+    const data=await res.json();
+    hideTyping();
+    const reply=(data.content||[]).map(b=>b.text||'').join('');
+    addBotMsg(reply||'Je suis désolé, je n\'ai pas pu traiter votre demande. Veuillez réessayer ou contacter la DRH directement.');
+  }catch(e){
+    hideTyping();
+    addBotMsg('Une erreur de connexion s\'est produite. Veuillez vérifier votre réseau et réessayer.');
+  }
+  document.getElementById('sendBtn').disabled=false;
+}
+</script>
+</body>
+</html>
